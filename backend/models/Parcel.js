@@ -1,0 +1,55 @@
+const mongoose = require("mongoose");
+
+const parcelSchema = new mongoose.Schema(
+    {
+        customer: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+        trackingId: {
+            type: String,
+            required: true,
+            unique: true
+        },
+        originHub: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        destinationCity: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        weightKg: {
+            type: Number,
+            required: true,
+            min: 0.1,
+            max: 30
+        },
+        serviceType: {
+            type: String,
+            enum: ["standard", "express"],
+            default: "standard"
+        },
+        charge: {
+            type: Number,
+            required: true
+        },
+        status: {
+            type: String,
+            enum: [
+                "booked",
+                "in-transit",
+                "out-for-delivery",
+                "delivered",
+                "cancelled"
+            ],
+            default: "booked"
+        }
+    },
+    { timestamps: true }
+);
+
+module.exports = mongoose.model("Parcel", parcelSchema);
