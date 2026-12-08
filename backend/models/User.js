@@ -26,4 +26,12 @@ const userSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+userSchema.set("toJSON", {
+    transform: (document, returnedObject) => {
+        delete returnedObject.password;
+        delete returnedObject.__v;
+        return returnedObject;
+    }
+});
+
 module.exports = mongoose.model("User", userSchema);
