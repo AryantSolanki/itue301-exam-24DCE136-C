@@ -1,6 +1,19 @@
 const validateParcel = (req, res, next) => {
-    const { destinationCity, weightKg, serviceType } = req.body;
+    const {
+        destinationCity,
+        weightKg,
+        serviceType,
+        originHubId,
+        originHub
+    } = req.body;
     const weight = Number(weightKg);
+
+    if (!originHubId && (!originHub || !String(originHub).trim())) {
+        return res.status(400).json({
+            success: false,
+            message: "originHubId or originHub is required"
+        });
+    }
 
     if (typeof destinationCity !== "string" || !destinationCity.trim()) {
         return res.status(400).json({

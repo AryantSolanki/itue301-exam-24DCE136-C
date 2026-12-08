@@ -2,9 +2,9 @@ const mongoose = require("mongoose");
 
 const parcelSchema = new mongoose.Schema(
     {
-        customer: {
+        customerId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
+            ref: "Customer",
             required: true
         },
         trackingId: {
@@ -12,10 +12,10 @@ const parcelSchema = new mongoose.Schema(
             required: true,
             unique: true
         },
-        originHub: {
-            type: String,
+        originHubId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Hub",
             required: true,
-            trim: true
         },
         destinationCity: {
             type: String,
@@ -51,5 +51,7 @@ const parcelSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+parcelSchema.index({ customerId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Parcel", parcelSchema);

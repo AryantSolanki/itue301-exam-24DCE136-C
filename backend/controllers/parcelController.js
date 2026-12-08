@@ -1,19 +1,44 @@
 const Parcel = require("../models/Parcel");
+const Hub = require("../models/Hub");
 
 const generateTrackingId = () =>
-    `SP${Date.now().toString(36).toUpperCase()}${Math.random()
-        .toString(36)
-        .slice(2, 7)
-        .toUpperCase()}`;
+    `SP${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
 
 const bookParcel = async (req, res, next) => {
     try {
-        const { originHub, destinationCity, weightKg, serviceType } = req.body;
+        const {
+            originHubId,
+            originHub,
+            destinationCity,
+            weightKg,
+            serviceType
+        } = req.body;
 
-        if (typeof originHub !== "string" || !originHub.trim()) {
+        let hub;
+
+        if (originHubId) {
+            hub = await Hub.findById(originHubId);
+        } else if (typeof originHub === "string" && originHub.trim()) {
+            const originName = originHub.trim();
+            hub = await Hub.findOne({
+                $or: [
+                    { name: originName },
+                    { city: originName }
+                ]
+            });
+        }
+
+        if (!hub) {
             return res.status(400).json({
                 success: false,
-                message: "originHub is required"
+                message: "Origin hub does not exist"
+            });
+        }
+
+        if (!hub.isOperational) {
+            return res.status(400).json({
+                success: false,
+                message: "Origin hub is not operational"
             });
         }
 
@@ -23,9 +48,9 @@ const bookParcel = async (req, res, next) => {
         );
 
         const parcel = await Parcel.create({
-            customer: req.user.id,
+            customerId: req.user.id,
             trackingId: generateTrackingId(),
-            originHub: originHub.trim(),
+            originHubId: hub._id,
             destinationCity,
             weightKg,
             serviceType,
@@ -44,7 +69,8 @@ const bookParcel = async (req, res, next) => {
 
 const getMyParcels = async (req, res, next) => {
     try {
-        const parcels = await Parcel.find({ customer: req.user.id })
+        const parcels = await Parcel.find({ customerId: req.user.id })
+            .populate("originHubId", "name city")
             .sort({ createdAt: -1 });
 
         return res.json({ success: true, parcels });
@@ -64,7 +90,7 @@ const cancelParcel = async (req, res, next) => {
             });
         }
 
-        if (String(parcel.customer) !== String(req.user.id)) {
+        if (String(parcel.customerId) !== String(req.user.id)) {
             return res.status(403).json({
                 success: false,
                 message: "You can only cancel your own parcels"
@@ -98,20 +124,27 @@ const updateParcelStatus = async (req, res, next) => {
             });
         }
 
-        const nextStatus = {
-            booked: "in-transit",
-            "in-transit": "out-for-delivery",
-            "out-for-delivery": "delivered"
-        };
+        const FLOW = [
+            "booked",
+            "in-transit",
+            "out-for-delivery",
+            "delivered"
+        ];
+        const newStatus = req.body.status;
+        const currentIndex = FLOW.indexOf(parcel.status);
+        const newIndex = FLOW.indexOf(newStatus);
 
-        if (!nextStatus[parcel.status]) {
+        if (
+            currentIndex === -1 ||
+            newIndex !== currentIndex + 1
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Parcel status cannot be advanced"
+                message: "Status can only move forward one step"
             });
         }
 
-        parcel.status = nextStatus[parcel.status];
+        parcel.status = newStatus;
         await parcel.save();
 
         return res.json({ success: true, parcel });

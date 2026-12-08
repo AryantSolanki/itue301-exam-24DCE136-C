@@ -33,10 +33,13 @@ app.use((error, req, res, next) => {
 
     if (error.name === "CastError") {
         statusCode = 400;
-        message = "Invalid ID";
+        message = "Invalid ObjectId";
+    } else if (error.name === "ValidationError") {
+        statusCode = 400;
+        message = Object.values(error.errors).map((item) => item.message);
     } else if (error.code === 11000) {
         statusCode = 409;
-        message = "Duplicate value";
+        message = "Duplicate key: this value already exists";
     } else if (error.statusCode) {
         message = error.message;
     }
@@ -55,9 +58,9 @@ connectDB()
 
         if (hubCount === 0) {
             await Hub.insertMany([
-                { name: "Ahmedabad Hub", city: "Ahmedabad" },
-                { name: "Mumbai Hub", city: "Mumbai" },
-                { name: "Delhi Hub", city: "Delhi" }
+                { name: "Ahmedabad Hub", city: "Ahmedabad", pincode: "380001" },
+                { name: "Mumbai Hub", city: "Mumbai", pincode: "400001" },
+                { name: "Delhi Hub", city: "Delhi", pincode: "110001", isOperational: false }
             ]);
         }
 

@@ -1,9 +1,10 @@
 const mongoose = require("mongoose");
 
-const userSchema = new mongoose.Schema(
+const customerSchema = new mongoose.Schema(
     {
         name: {
             type: String,
+            required: true,
             trim: true
         },
         email: {
@@ -15,18 +16,22 @@ const userSchema = new mongoose.Schema(
         },
         password: {
             type: String,
-            required: true
+            required: true,
+            select: false
         },
         role: {
             type: String,
-            enum: ["customer", "agent"],
+            enum: ["customer", "agent", "admin"],
             default: "customer"
+        },
+        phone: {
+            type: String
         }
     },
     { timestamps: true }
 );
 
-userSchema.set("toJSON", {
+customerSchema.set("toJSON", {
     transform: (document, returnedObject) => {
         delete returnedObject.password;
         delete returnedObject.__v;
@@ -34,4 +39,4 @@ userSchema.set("toJSON", {
     }
 });
 
-module.exports = mongoose.model("User", userSchema);
+module.exports = mongoose.model("Customer", customerSchema, "users");

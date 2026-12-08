@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const User = require("../models/User");
+const Customer = require("../models/Customer");
 
 const register = async (req, res, next) => {
     try {
@@ -15,7 +15,7 @@ const register = async (req, res, next) => {
         }
 
         const normalizedEmail = email.toLowerCase().trim();
-        const existingUser = await User.findOne({ email: normalizedEmail });
+        const existingUser = await Customer.findOne({ email: normalizedEmail });
 
         if (existingUser) {
             return res.status(409).json({
@@ -24,7 +24,7 @@ const register = async (req, res, next) => {
             });
         }
 
-        const user = await User.create({
+        const user = await Customer.create({
             name,
             email: normalizedEmail,
             password: await bcrypt.hash(password, 10),
@@ -63,9 +63,9 @@ const login = async (req, res, next) => {
             });
         }
 
-        const user = await User.findOne({
+        const user = await Customer.findOne({
             email: email.toLowerCase().trim()
-        });
+        }).select("+password");
 
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({

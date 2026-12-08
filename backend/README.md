@@ -15,8 +15,16 @@ MongoDB must be running locally. The server starts at `http://localhost:5000`.
 | Variable | Example | Purpose |
 |---|---|---|
 | PORT | 5000 | Express server port |
-| MONGODB_URI | mongodb://127.0.0.1:27017/swiftparcel | MongoDB connection |
+| MONGO_URI | mongodb://127.0.0.1:27017/swiftparcel | MongoDB connection |
 | JWT_SECRET | a-private-secret | JWT signing secret |
+
+## Task 4 Hub Seeding
+
+```powershell
+npm run seed:hubs
+```
+
+This creates Ahmedabad, Mumbai, and Delhi hubs. Delhi is seeded as non-operational.
 
 ## API Endpoints
 
